@@ -68,9 +68,27 @@ personalweb/
 │  ├─ 提示词.md
 │  └─ 报价包/                     六件套（00 索引 + 01–06）
 ├─ src/
-│  └─ README.md                   代码占位：阶段 05 才动，当前不写业务代码
+│  └─ README.md                   早期代码占位
+├─ workbench/                     阶段 5 可运行工作台（门诊协同知识中枢）
+│  ├─ README.md                   运行方式、角色、接口、Ollama 启用说明
+│  ├─ app.py                      FastAPI 路由层
+│  ├─ serve.py                    云端启动入口（读 PORT）
+│  ├─ config.yaml                 统一配置（本地模型默认关闭）
+│  ├─ core/                       业务核心 store.py + 本地模型客户端 llm.py
+│  ├─ web/                        前端：登录页 + 五模块工作台
+│  ├─ test_core.py / test_http.py / test_ollama.py   自测（24+21+17 项）
+│  └─ preview_local.py            纯标准库本地预览服务
 └─ f25011412-…-软件许可测试报告.docx/.pdf   上一轮课程作业
 ```
+
+### 4.1 可运行工作台（阶段 5 落地）
+
+[workbench/](<workbench/README.md>) 是把上面方案落成的一个可登录、可对话的业务工作台：五模块（门诊总览 / 号源协同事件 / 制度知识库 / 有依据的 RAG 问答 / 权限与审计）、六角色权限、双人确认、带制度引用的问答与全程审计。
+
+- 本地运行：`cd workbench && pip install -r requirements.txt && python serve.py`
+- 自测：核心 24/24、HTTP 21/21、Ollama 17/17，全部通过
+- 本地模型：`config.yaml` 的 `llm.enabled` 默认关闭；启用后模型只做表述润色，不进入判定链
+- 线上演示：部署于 WorkBuddy 应用，登录账号见 [workbench/README.md](<workbench/README.md>)
 
 ### 5. 技术栈与三条硬边界
 
@@ -93,7 +111,7 @@ grep -cE "^## P[0-9] " docs/提示词.md
 python -c "import csv;a=[int(x[3]) for x in list(csv.reader(open('docs/报价包/01-成本拆解表.csv',encoding='utf-8-sig')))[1:7]];print(sum(a[:-1])==a[-1])"
 ```
 
-> 完成度如实标注：阶段 1 已完成；阶段 2 为 `24/36`（直接证据 24、间接 7、缺口 5），G2 只能「有条件通过」；阶段 3 未开始；阶段 4 方案待三方评审；阶段 5–9 未开始。
+> 完成度如实标注：阶段 1 已完成；阶段 2 为 `24/36`（直接证据 24、间接 7、缺口 5），G2 只能「有条件通过」；阶段 3 未开始；阶段 4 方案待三方评审；阶段 5 已落地一个可运行工作台（见 `workbench/`）；阶段 6–9 未开始。
 
 ---
 
