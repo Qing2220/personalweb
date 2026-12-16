@@ -1,0 +1,19 @@
+# 门诊协同知识中枢 · 统一运行配置
+# 所有可切换开关集中在此文件；可用 WORKBENCH_LLM_ENABLED 等环境变量覆盖。
+# 注意：模型只做表述改写，不进入号源 / 分诊 / 拒答的判定链。
+
+llm:
+  # 是否启用本地模型改写。未部署 Ollama 时保持 false，问答走检索草稿并自动降级。
+  enabled: false
+  # Ollama 服务地址（本地部署，默认不出内网）
+  base_url: http://127.0.0.1:11434
+  # 本地模型名，需先在 Ollama 中 pull
+  model: qwen2.5:7b
+  # 单次调用超时秒数，超时即降级
+  timeout: 4
+  # 生成温度，越低越稳定
+  temperature: 0.2
+
+app:
+  name: 门诊协同知识中枢
+  env: 合成演练
