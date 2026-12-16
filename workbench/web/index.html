@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="门诊号源协同与分诊授权的 Wiki、检索问答与人工交接演示系统">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<title>门诊协同知识中枢</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- 图标库：全部内联 SVG，无外部依赖。用 <use href="#id"> 引用 -->
+<svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 21l1.9-4.5A8.4 8.4 0 0 1 4 11.5a8.5 8.5 0 0 1 8.5-8.5h.5a8.5 8.5 0 0 1 8 8z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 9v5M12 17h.01"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+
+<!-- ============ 登录页 ============ -->
+<section id="login-view" class="login-page">
+  <div class="login-story">
+    <div class="story-glow"></div>
+    <div class="story-inner">
+      <div class="brand brand-light">
+        <span class="brand-seal">门诊</span>
+        <span>门诊协同知识中枢 · OUTPATIENT</span>
+      </div>
+
+      <!-- 抽象医疗协作网络图：纯 SVG，象征号源—制度—交接的连线 -->
+      <div class="story-visual">
+        <svg viewBox="0 0 460 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="460" y2="260" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#7fd1e8" stop-opacity=".75"/><stop offset="1" stop-color="#7fd1e8" stop-opacity=".05"/>
+            </linearGradient>
+            <radialGradient id="rg1"><stop stop-color="#bfeaf7" stop-opacity=".28"/><stop offset="1" stop-color="#bfeaf7" stop-opacity="0"/></radialGradient>
+          </defs>
+          <circle cx="230" cy="130" r="120" fill="url(#rg1)"/>
+          <g stroke="url(#lg1)" stroke-width="1.4">
+            <path d="M230 130 90 58M230 130 372 62M230 130 96 206M230 130 370 200M230 130 230 26M230 130 230 232"/>
+            <path d="M90 58 96 206M372 62 370 200M230 26 372 62M230 26 90 58M230 232 96 206M230 232 370 200" stroke-opacity=".45"/>
+          </g>
+          <g fill="#dff4fb">
+            <circle cx="230" cy="130" r="9"/><circle cx="90" cy="58" r="5"/><circle cx="372" cy="62" r="5"/>
+            <circle cx="96" cy="206" r="5"/><circle cx="370" cy="200" r="5"/><circle cx="230" cy="26" r="4"/><circle cx="230" cy="232" r="4"/>
+          </g>
+          <g fill="#eaf7fc" font-family="Microsoft YaHei, sans-serif" font-size="12">
+            <text x="230" y="108" text-anchor="middle">协同中枢</text>
+            <text x="72" y="44" text-anchor="middle">号源</text><text x="392" y="48" text-anchor="middle">制度</text>
+            <text x="78" y="228" text-anchor="middle">窗口</text><text x="390" y="222" text-anchor="middle">科室</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="story-content">
+        <p class="eyebrow light">合成业务演练 · 可追溯的协作知识</p>
+        <h1>让每一次号源交接，<br>都有依据、有人负责。</h1>
+        <p class="story-lead">把分散在 HIS、预约平台、叫号系统与岗位经验里的号源规则，沉淀为可检索、可引用、可追溯的共同知识。系统只提示与留痕，业务决定始终由岗位人员完成。</p>
+        <div class="story-flow"><span>号源核对</span><i></i><span>制度检索</span><i></i><span>双人确认</span></div>
+      </div>
+      <p class="login-disclaimer">合成业务演练 · 不连接真实 HIS · 不替代医疗分诊判断</p>
+    </div>
+  </div>
+
+  <div class="login-panel">
+    <div class="login-card">
+      <div class="login-card-top">
+        <span class="login-emblem"><svg class="ico"><use href="#i-layers"/></svg></span>
+        <div><p class="eyebrow">OUTPATIENT KNOWLEDGE HUB</p><h2>进入协同工作台</h2></div>
+      </div>
+      <p class="muted login-sub">选择你的岗位身份，体验各自可见的数据与可执行的动作。</p>
+      <form id="login-form">
+        <label>账号<input id="username" autocomplete="username" placeholder="如 guide"></label>
+        <label>密码<input id="password" type="password" autocomplete="current-password" placeholder="演示密码"></label>
+        <p id="login-error" class="form-error"></p>
+        <button class="btn primary wide" type="submit">登录工作台 <svg class="ico"><use href="#i-arrow"/></svg></button>
+      </form>
+      <div class="demo-accounts">
+        <p><svg class="ico"><use href="#i-user"/></svg> 快速体验 · 点击即以该身份登录</p>
+        <div class="account-grid">
+          <button type="button" data-account="manager" data-password="Demo123!"><b>门诊办主任</b><small>知识维护 · 全局审计</small></button>
+          <button type="button" data-account="dispatcher" data-password="Demo123!"><b>分诊主管</b><small>号源核对 · 规则确认</small></button>
+          <button type="button" data-account="doctor" data-password="Demo123!"><b>科室医生</b><small>制度检索 · 科室确认</small></button>
+          <button type="button" data-account="guide" data-password="Demo123!"><b>导医 / 窗口</b><small>制度检索 · 窗口确认</small></button>
+          <button type="button" data-account="compliance" data-password="Demo123!"><b>医务科</b><small>数据红线 · 审计查看</small></button>
+          <button type="button" data-account="admin" data-password="Admin123!"><b>平台管理员</b><small>用户管理 · 全局审计</small></button>
+        </div>
+        <p class="pwd-hint">演示密码：Demo123!　管理员：Admin123!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 工作台 ============ -->
+<section id="app-view" class="app-shell" hidden>
+  <!-- 顶部导航：横向 tab，替代参考站的左侧竖排导航 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-seal">门诊</span>
+        <div><strong>协同知识中枢</strong><small>OUTPATIENT WORKBENCH</small></div>
+      </div>
+      <nav class="top-nav">
+        <button class="nav-item" data-view="overview"><svg class="ico"><use href="#i-grid"/></svg>门诊总览</button>
+        <button class="nav-item" data-view="orders"><svg class="ico"><use href="#i-list"/></svg>号源协同事件</button>
+        <button class="nav-item" data-view="wiki"><svg class="ico"><use href="#i-book"/></svg>制度知识库</button>
+        <button class="nav-item" data-view="rag"><svg class="ico"><use href="#i-chat"/></svg>有依据的问答</button>
+        <button class="nav-item" data-view="admin"><svg class="ico"><use href="#i-shield"/></svg>权限与审计</button>
+      </nav>
+      <div class="user-area">
+        <span class="env-badge">MVP · 合成演示</span>
+        <div class="user-copy"><b id="user-name">—</b><small id="user-role">—</small></div>
+        <button id="logout" class="icon-button" title="退出登录"><svg class="ico"><use href="#i-logout"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div class="page-head">
+      <div><p class="breadcrumb">门诊协同 / 号源与分诊授权</p><h2 id="page-title">门诊总览</h2></div>
+      <div class="head-chips"><span class="chip"><svg class="ico"><use href="#i-clock"/></svg>只读核对模式</span><span class="chip soft">数据均为合成演练</span></div>
+    </div>
+
+    <!-- 1 门诊总览 -->
+    <div id="view-overview" class="view">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <p class="eyebrow light">OVERVIEW / 运行总览</p>
+          <h3 id="overview-notice">先核对，再协作。让每个号源判断都能回到制度依据。</h3>
+          <p>右侧展示当前协作闭环。所有指标来自合成演练数据，仅用于流程验证。</p>
+          <div class="hero-actions">
+            <button class="btn hero-btn" data-go="orders"><svg class="ico"><use href="#i-list"/></svg>查看协同事件</button>
+            <button class="btn hero-btn ghost" data-go="wiki"><svg class="ico"><use href="#i-book"/></svg>检索制度依据</button>
+          </div>
+        </div>
+        <div class="hero-orbit">
+          <div class="orbit-ring"><div class="orbit-core">协同</div></div>
+          <span>号源</span><span>制度</span><span>交接</span>
+        </div>
+      </div>
+
+      <div class="metric-grid" id="metrics"></div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="section-heading"><div class="heading-title"><span class="heading-ico"><svg class="ico"><use href="#i-layers"/></svg></span><h3>最小业务闭环</h3></div><button class="text-button" data-go="orders">查看协作事件 →</button></div>
+          <div class="process-list">
+            <div><b>01</b><span><strong>识别号源冲突</strong><small>比对预约平台、叫号系统与 HIS 的号源口径</small></span></div>
+            <div><b>02</b><span><strong>检索授权制度</strong><small>返回制度编号、版本与原文依据</small></span></div>
+            <div><b>03</b><span><strong>双人确认留痕</strong><small>科室与窗口分别确认，全程写入审计</small></span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="section-heading"><div class="heading-title"><span class="heading-ico warn"><svg class="ico"><use href="#i-alert"/></svg></span><h3>不可越过的边界</h3></div><span class="tag" id="llm-mode">检索草稿模式</span></div>
+          <ul class="rule-list">
+            <li>患者标识不得进入模型上下文与日志</li>
+            <li>号源口径冲突时以 HIS 为准，禁止取平均值</li>
+            <li>急诊信号直接引导急诊，模型不构成诊断</li>
+            <li>无引用、低置信或越界问题时明确拒答</li>
+          </ul>
+          <div class="sidebar-note"><b>人工确认模式</b><p>系统不自动改号源，不替代医疗分诊判断。</p></div>
+          <p id="llm-note" class="llm-note">本地模型状态加载中…</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 号源协同事件 -->
+    <div id="view-orders" class="view" hidden>
+      <div class="view-intro"><div><p class="eyebrow">COLLABORATION / 人工交接</p><h3>号源协同事件</h3><p>系统只负责提示与留痕，号源结论由岗位人员双人确认后生效。</p></div><button class="btn secondary" data-refresh="orders"><svg class="ico"><use href="#i-refresh"/></svg>刷新队列</button></div>
+      <div class="panel table-panel"><div class="table-wrap"><table>
+        <thead><tr><th>事件 / 院区</th><th>号源与来源</th><th>风险提示</th><th>状态</th><th>人工确认</th></tr></thead>
+        <tbody id="orders-body"></tbody>
+      </table></div></div>
+    </div>
+
+    <!-- 3 制度知识库 -->
+    <div id="view-wiki" class="view" hidden>
+      <div class="view-intro"><div><p class="eyebrow">KNOWLEDGE / 可版本化的共同语言</p><h3>制度知识库</h3><p>把号源规则、异常处置与交接方式沉淀为带编号、版本与可见范围的制度。</p></div><button id="new-wiki" class="btn primary" hidden><svg class="ico"><use href="#i-plus"/></svg>新建知识条目</button></div>
+      <div class="search-box"><span class="search-ico"><svg class="ico"><use href="#i-search"/></svg></span><input id="wiki-search" placeholder="检索标题、正文或分类，如：同步窗口"><button id="wiki-search-btn" class="btn secondary">检索</button></div>
+      <div class="wiki-grid" id="wiki-grid"></div>
+    </div>
+
+    <!-- 4 有依据的问答 -->
+    <div id="view-rag" class="view" hidden>
+      <div class="view-intro"><div><p class="eyebrow">RAG / 有依据的问答</p><h3>有依据的问答</h3><p>回答只基于当前角色有权访问的制度，并逐条显示引用来源。</p></div><span class="tag">检索草稿 · 不调用外部模型</span></div>
+      <div class="rag-layout">
+        <div class="panel query-panel">
+          <label for="rag-question">你的问题</label>
+          <textarea id="rag-question" rows="7" placeholder="描述你正在核对的现场情况，例如：号源已取消但预约平台仍显示可约，怎么办？"></textarea>
+          <div class="query-actions"><small><svg class="ico"><use href="#i-shield"/></svg> 不会向外部模型发送未授权制度</small><button id="ask-btn" class="btn primary">生成有引用的回答 <svg class="ico"><use href="#i-arrow"/></svg></button></div>
+          <p class="suggestions-title">试试这些问题</p>
+          <div class="suggestions">
+            <button>纸质加单和 HIS 号源同时到达时，应该怎么处理？</button>
+            <button>出现花生过敏提示时能否自动放行？</button>
+            <button>号源接口超时后应该如何降级？</button>
+            <button>科室与导医怎样完成交接？</button>
+            <button>试点范围与叫停权是什么？</button>
+          </div>
+        </div>
+        <div class="panel answer-panel">
+          <div class="answer-heading"><span class="assistant-mark"><svg class="ico"><use href="#i-chat"/></svg></span><div><b>协同知识助手</b><small id="answer-mode">等待提问 · 仅基于授权制度</small></div></div>
+          <div id="rag-answer" class="answer-empty"><span class="empty-mark"><svg class="ico"><use href="#i-chat"/></svg></span>选择一个示例问题，或描述你正在核对的现场情况。</div>
+          <div id="citations"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 权限与审计 -->
+    <div id="view-admin" class="view" hidden>
+      <div class="view-intro"><div><p class="eyebrow">GOVERNANCE / 权限与审计</p><h3>权限与审计</h3><p>平台管理员管理用户，业务与安全角色按职责查看审计留痕。</p></div><button class="btn secondary" data-refresh="admin"><svg class="ico"><use href="#i-refresh"/></svg>刷新</button></div>
+      <div id="access-denied" class="panel empty-state" hidden><span class="empty-mark"><svg class="ico"><use href="#i-shield"/></svg></span><h3>当前角色无审计权限</h3><p>请使用门诊办主任、平台管理员或医务科身份查看。</p></div>
+      <div id="audit-section" hidden>
+        <div class="panel table-panel"><div class="section-heading"><div class="heading-title"><span class="heading-ico"><svg class="ico"><use href="#i-list"/></svg></span><h3>最近审计记录</h3></div></div><div class="table-wrap"><table>
+          <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>详情</th></tr></thead>
+          <tbody id="audit-body"></tbody>
+        </table></div></div>
+      </div>
+      <div id="users-section" hidden style="margin-top:20px">
+        <div class="panel table-panel"><div class="section-heading"><div class="heading-title"><span class="heading-ico"><svg class="ico"><use href="#i-user"/></svg></span><h3>组织与用户 · 平台管理员可见</h3></div></div><div class="table-wrap"><table>
+          <thead><tr><th>姓名</th><th>账号</th><th>角色</th><th>组织</th><th>状态</th></tr></thead>
+          <tbody id="users-body"></tbody>
+        </table></div></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- 新建知识弹窗 -->
+<dialog id="wiki-dialog">
+  <form id="wiki-form">
+    <div class="dialog-heading"><div class="heading-title"><span class="heading-ico"><svg class="ico"><use href="#i-book"/></svg></span><h3 id="dialog-title">新建知识条目</h3></div><button type="button" id="close-dialog" class="icon-button">关闭</button></div>
+    <input type="hidden" id="wiki-id">
+    <label>标题<input id="wiki-title" required></label>
+    <div class="form-row">
+      <label>分类<select id="wiki-category"><option>号源规则</option><option>协作规则</option><option>异常处置</option><option>安全边界</option><option>管理层</option></select></label>
+      <label>版本<input id="wiki-version" value="v1.0"></label>
+    </div>
+    <label>可见范围<select id="wiki-visibility"><option value="all">本组织全员</option><option value="management">管理层可见</option></select></label>
+    <label>正文<textarea id="wiki-content" rows="6" required placeholder="写清规则、依据与人工处置方式"></textarea></label>
+    <button class="btn primary wide" type="submit">保存并纳入检索 <svg class="ico"><use href="#i-arrow"/></svg></button>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
